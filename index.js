@@ -13,6 +13,11 @@ let books = [
 let nextId = 3;
 
 // TODO: Consigna 4 - Middleware global
+  app.use((req,res,next)=>{
+    const fecha=new Date().toISOString();
+    console.log(`${req.method} ${req.url}-${fecha}`);
+    next();
+  });
 
 // TODO: Consigna 1 - GET /books
 app.get("/books", (req, res) => {
