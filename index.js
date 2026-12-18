@@ -32,6 +32,16 @@ app.get("/books/:id", (req, res) => {
   res.status(200).json(book);
 });
 // TODO: Consigna 3 - POST /books
+app.post("/books", (req, res) => {
+  const { title, author } = req.body;
+  if (!title || !author) {
+    res.status(400).json({ error: "title and author are required" });
+  }
+  const newBook = { id: nextId, title, author };
+  nextId += 1;
+  books.push(newBook);
+  res.status(201).json({ message: "Book created successfully", book: newBook });
+});
 
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
