@@ -14,14 +14,23 @@ let nextId = 3;
 
 // TODO: Consigna 4 - Middleware global
 
-
 // TODO: Consigna 1 - GET /books
 app.get("/books", (req, res) => {
   res.status(200).json(books);
 });
 
 // TODO: Consigna 2 - GET /books/:id
-
+app.get("/books/:id", (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "id must be positive number" });
+  }
+  const book = books.find((b) => b.id === id);
+  if (!book) {
+    res.status(404).json({ error: "Book not found" });
+  }
+  res.status(200).json(book);
+});
 // TODO: Consigna 3 - POST /books
 
 app.listen(PORT, () => {
