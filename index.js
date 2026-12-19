@@ -13,11 +13,11 @@ let books = [
 let nextId = 3;
 
 // TODO: Consigna 4 - Middleware global
-  app.use((req,res,next)=>{
-    const fecha=new Date().toISOString();
-    console.log(`${req.method} ${req.url} - ${fecha}`);
-    next();
-  });
+app.use((req, res, next) => {
+  const fecha = new Date().toLocaleString();
+  console.log(`${req.method} ${req.url} - ${fecha}`);
+  next();
+});
 
 // TODO: Consigna 1 - GET /books
 app.get("/books", (req, res) => {
@@ -28,24 +28,26 @@ app.get("/books", (req, res) => {
 app.get("/books/:id", (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
-    res.status(400).json({ error: "id must be positive number" });
+    return res.status(400).json({ error: "id must be positive number" });
   }
   const book = books.find((b) => b.id === id);
   if (!book) {
-    res.status(404).json({ error: "Book not found" });
+    return res.status(404).json({ error: "Book not found" });
   }
   res.status(200).json(book);
 });
 // TODO: Consigna 3 - POST /books
 app.post("/books", (req, res) => {
-  const { title, author } = req.body;
-  if (!title || !author) {
-    res.status(400).json({ error: "title and author are required" });
+  const { title, author } = req.body || {};
+  const tituloValido = typeof title === "string" && title.trim() !== "";
+  const autorValido = typeof author === "string" && author.trim() !== "";
+  if (!tituloValido || !autorValido) {
+    return res.status(400).json({ error: "title and author must be non-empty strings" });
   }
   const newBook = { id: nextId, title, author };
   nextId += 1;
   books.push(newBook);
-  res.status(201).json({ message: "Book created successfully", book: newBook });
+  res.status(201).json(newBook);
 });
 
 app.listen(PORT, () => {
